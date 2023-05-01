@@ -1,10 +1,10 @@
-# nftables configuration file
+# nftables Setup
 ## man page
 [nft man page](https://www.netfilter.org/projects/nftables/manpage.html)
-## File
+## Configuration file
 The nftables configuration file ought to be stored in **/etc/nftables.conf**
 
-Here is its content : 
+Here is a configuration file that you can use as-is, or that you can adapt to your needs : 
 
     #!/usr/sbin/nft -f
     flush ruleset
@@ -103,11 +103,26 @@ Here is its content :
        }
 
 
-As you can see it parses all the files contained in the **/etc/nftables.d/** directory
 
-## sets and variables
+
+## Files generated
 As explain in the netfilter [wiki page](https://wiki.nftables.org/wiki-nftables/index.php/Sets)
 
-The script is downloading and create files that are suffixed :
-* <[ISO Country code](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)>.nft**4** : File that contains the Public **IPv4** assigned IP addresses, (For example the file that contains the list of Monaco IPv4 affected addresses is called MC.nft4) 
-* <[ISO Country code](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)>.nft**6** : File that contains the Public **IPv6** assigned IP addresses, (For example the file that contains the list of Spain IPv6 affected addresses is called ES.nft6)
+In the configuration file the following line tells nftables to read and parses all the files in the **/etc/nftables.d/** directory 
+
+     include "/etc/nftables.d/*.nft*"
+
+So obviously, the script purpose is to create all the files needed to be integrated with the configuration of nftables. 
+1. The name format of the generated files are described as below :
+  * <[ISO Country code](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)>.nft**4** : File that contains the Public **IPv4** assigned IP addresses, (For example the file that contains the list of Monaco IPv4 affected addresses is called MC.nft4) 
+  * <[ISO Country code](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)>.nft**6** : File that contains the Public **IPv6** assigned IP addresses, (For example the file that contains the list of Spain IPv6 affected addresses is called ES.nft6)
+2. The structure of the file is as below.
+This functionnality is described in the [including files](https://wiki.nftables.org/wiki-nftables/index.php/Scripting) section of the nftables wiki.
+The files themselves are structured as below
+* For IPv4 subnets
+
+    define ipv4_<ISO Country code> = { <IPv4_Subnet01>, <IPv4_Subnet02>, ... }
+
+* For IPv6 subnets
+
+    define ipv6_<ISO Country code> = { <IPv4_Subnet01>, <IPv4_Subnet02>, ... }
