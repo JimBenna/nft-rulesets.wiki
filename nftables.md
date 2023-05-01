@@ -135,12 +135,12 @@ As an example, let's define a set for Australians IPv4 addresses.
 
 1. Definition of the _set_
 
-    set IPV4_AUSTRALIANS_ADDRESSES_LIST {
-        type ipv4_addr
-        flags interval
-        auto-merge
-        elements = { $ipv4_AU }
-    }
+        set IPV4_AUSTRALIANS_ADDRESSES_LIST {
+            type ipv4_addr
+            flags interval
+            auto-merge
+            elements = { $ipv4_AU }
+        }
 
 2. Now let's allow access to our webserver from Australia.
 
@@ -151,4 +151,6 @@ As an example, let's define a set for Australians IPv4 addresses.
     		# Allow access to the web server from Australia
     		tcp dport {80, 443} ip saddr @IPV4_AUSTRALIANS_ADDRESSES_LIST counter accept
     		counter comment "count dropped packets"
-   	}
+   	    }
+
+3. And now as you know how to use it into your nftables.conf file, feel free to use those _sets_ to drop, allow, reject flows from any set of subnets that you want.
