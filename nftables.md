@@ -105,7 +105,7 @@ Here is a configuration file that you can use as-is, or that you can adapt to yo
 
 
 
-## Files generated
+# Files generated
 As explain in the netfilter [wiki page](https://wiki.nftables.org/wiki-nftables/index.php/Sets)
 
 In the configuration file the following line tells nftables to read and parses all the files in the **/etc/nftables.d/** directory 
