@@ -109,5 +109,5 @@ As you can see it parses all the files contained in the **/etc/nftables.d/** dir
 As explain in the netfilter [wiki page](https://wiki.nftables.org/wiki-nftables/index.php/Sets)
 
 The script is downloading and create files that are suffixed :
-* <[ISO Country code](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)>.nft4 : File that contains the Public IPv4 assigned IP addresses
-* <[ISO Country code](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)>.nft6 : File that contains the Public IPv6 assigned IP addresses
+* <[ISO Country code](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)>.nft**4** : File that contains the Public **IPv4** assigned IP addresses, (For example the file that contains the list of Monaco IPv4 affected addresses is called MC.nft4) 
+* <[ISO Country code](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)>.nft**6** : File that contains the Public **IPv6** assigned IP addresses, (For example the file that contains the list of Spain IPv6 affected addresses is called ES.nft6)
