@@ -1,6 +1,8 @@
-# nftables configuration file : nftables.conf
-
-This files ought to be stored in **/etc/nftables.conf**
+# nftables configuration file
+## man page
+[nft man page](https://www.netfilter.org/projects/nftables/manpage.html)
+## File
+The nftables configuration file ought to be stored in **/etc/nftables.conf**
 
 Here is its content : 
 
@@ -8,8 +10,8 @@ Here is its content :
     flush ruleset
     include "/etc/nftables.d/*.nft*"
     define NIC_NAME = "eth0"
-    define LOCAL_IPV4_SUBNETS = { 192.168.0.0/24 }
-    define LOCAL_IPV6_SUBNETS = { fe80::/10, 2a01:e0a:1dc:6a40::/64}
+    define LOCAL_IPV4_SUBNETS = { 10.0.0.0/8, 172.16.16.0/12, 192.168.0.0/16 }
+    define LOCAL_IPV6_SUBNETS = { fe80::/10, 2efe:abba:1dc:6a40::/64}
     # ----- NetDev -----
     table netdev filter {
     set IPV4_BANNED_ADD { 	type ipv4_addr
@@ -74,28 +76,38 @@ Here is its content :
     		ct state {established, related} counter accept comment "accept all connections related to connections made by us"
     		iif lo accept comment "accept loopback"
     		iif != lo ip6 daddr ::1/128 counter drop comment "drop connections to loopback not coming from loopback"
-    		# Allow some icmpv6 to make IPv6 work (see RFC 4890). This configuration is for an "end host firewall", protecting a single device.
-        	# Allow basic IPv6 functionality.
-        	ip6 nexthdr icmpv6 icmpv6 type {destination-unreachable, packet-too-big, time-exceeded, parameter-problem, echo-request, echo-reply} accept;
-        	# Allow auto configuration support.
-        	ip6 nexthdr icmpv6 icmpv6 type {nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert, nd-router-solicit} ip6 hoplimit 255 accept;
-        	# Allow multicast listener discovery on link-local addresses.
-        	ip6 nexthdr icmpv6 icmpv6 type {mld-listener-query, mld-listener-report, mld-listener-reduction} ip6 saddr fe80::/10 accept;
-        	# Allow multicast router discovery messages on link-local addresses (hop limit 1).
-        	ip6 nexthdr icmpv6 icmpv6 type {nd-router-advert, nd-router-solicit} ip6 hoplimit 1 ip6 saddr fe80::/10 accept;
-		# Allow access to defined services from Local Subnets
-		tcp dport {22, 80, 443}  ip6 saddr $LOCAL_IPV6_SUBNETS counter accept comment "accepted SSH packets from LAN : "
-		# Allow access to defined services from Allowed Countries
-		tcp dport {80, 443} ip6 saddr @ALLOWED_IPV6_COUNTRIES_LIST counter accept comment "Allow access to web server from specified countries"
-		counter comment "count dropped packets"
-	}
-	chain forward {
-		type filter hook forward priority 0; policy drop;
-		counter comment "count dropped packets"
-	}
-	# If you're not counting packets, this chain can be omitted.
-	chain output {
-		type filter hook output priority 0; policy accept;
-		counter comment "count accepted packets"
-	}
-   }
+        		# Allow some icmpv6 to make IPv6 work (see RFC 4890). This configuration is for an "end host firewall", protecting a single device.
+            	# Allow basic IPv6 functionality.
+            	ip6 nexthdr icmpv6 icmpv6 type {destination-unreachable, packet-too-big, time-exceeded, parameter-problem, echo-request, echo-reply} accept;
+            	# Allow auto configuration support.
+            	ip6 nexthdr icmpv6 icmpv6 type {nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert, nd-router-solicit} ip6 hoplimit 255 accept;
+            	# Allow multicast listener discovery on link-local addresses.
+            	ip6 nexthdr icmpv6 icmpv6 type {mld-listener-query, mld-listener-report, mld-listener-reduction} ip6 saddr fe80::/10 accept;
+            	# Allow multicast router discovery messages on link-local addresses (hop limit 1).
+            	ip6 nexthdr icmpv6 icmpv6 type {nd-router-advert, nd-router-solicit} ip6 hoplimit 1 ip6 saddr fe80::/10 accept;
+    		# Allow access to defined services from Local Subnets
+    		tcp dport {22, 80, 443}  ip6 saddr $LOCAL_IPV6_SUBNETS counter accept comment "accepted SSH packets from LAN : "
+    		# Allow access to defined services from Allowed Countries
+    		tcp dport {80, 443} ip6 saddr @ALLOWED_IPV6_COUNTRIES_LIST counter accept comment "Allow access to web server from specified countries"
+    		counter comment "count dropped packets"
+    	}
+    	chain forward {
+    		type filter hook forward priority 0; policy drop;
+    		counter comment "count dropped packets"
+    	}
+    	# If you're not counting packets, this chain can be omitted.
+    	chain output {
+    		type filter hook output priority 0; policy accept;
+    		counter comment "count accepted packets"
+    	}
+       }
+
+
+As you can see it parses all the files contained in the **/etc/nftables.d/** directory
+
+## sets and variables
+As explain in the netfilter [wiki page](https://wiki.nftables.org/wiki-nftables/index.php/Sets)
+
+The script is downloading and create files that are suffixed :
+* <[ISO Country code](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)>.nft4 : File that contains the Public IPv4 assigned IP addresses
+* <[ISO Country code](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)>.nft6 : File that contains the Public IPv6 assigned IP addresses
