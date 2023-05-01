@@ -1,0 +1,101 @@
+# nftables configuration file : nftables.conf
+
+This files ought to be stored in **/etc/nftables.conf**
+
+Here is its content : 
+
+    #!/usr/sbin/nft -f
+    flush ruleset
+    include "/etc/nftables.d/*.nft*"
+    define NIC_NAME = "eth0"
+    define LOCAL_IPV4_SUBNETS = { 192.168.0.0/24 }
+    define LOCAL_IPV6_SUBNETS = { fe80::/10, 2a01:e0a:1dc:6a40::/64}
+    # ----- NetDev -----
+    table netdev filter {
+    set IPV4_BANNED_ADD { 	type ipv4_addr
+    			flags interval
+     			auto-merge
+    			elements = { $IPV4_BANNED_ADDRESSES_LIST }
+    }
+    set IPV6_BANNED_ADD { 	type ipv6_addr
+    			flags interval
+    			auto-merge
+    			elements = { $IPV6_BANNED_ADDRESSES_LIST }
+    }
+    chain input {
+        type filter hook ingress device $NIC_NAME priority -200; policy accept;
+        ip saddr @IPV4_BANNED_ADD counter log prefix "Banned IPv4 : " drop
+        ip6 saddr @IPV6_BANNED_ADD counter log prefix "Banned IPv6 : " drop
+
+        }
+    }
+    # ----- IPv4 -----
+    table ip filter {
+    set ALLOWED_IPV4_COUNTRIES_LIST {
+    	type ipv4_addr
+    	flags interval
+     	auto-merge
+     	elements = { $ipv4_FR }
+    }
+    	chain input {
+    		type filter hook input priority 0; policy drop;
+    		ct state invalid counter drop comment "early drop of invalid packets"
+    		ct state {established, related} counter accept comment "accept all connections related to connections made by us"
+    		iif lo accept comment "accept loopback"
+    		iif != lo ip daddr 127.0.0.1/8 counter drop comment "drop connections to loopback not coming from loopback"
+    		ip protocol icmp counter accept comment "accept all ICMP types"
+    		# Allow access to defined services from Local Subnets
+    		tcp dport {22, 80, 443}  ip saddr $LOCAL_IPV4_SUBNETS counter accept comment "accepted SSH packets from LAN : "
+    		# Allow access to defined services from Allowed Countries
+    		tcp dport {80, 443} ip saddr @ALLOWED_IPV4_COUNTRIES_LIST counter accept comment "Allow access to web server from specified countries"
+    		counter comment "count dropped packets"
+   	}
+    	chain forward {
+    		type filter hook forward priority 0; policy drop;
+    		counter comment "count dropped packets"
+    	}
+    	# If you're not counting packets, this chain can be omitted.
+    	chain output {
+    		type filter hook output priority 0; policy accept;
+    		counter comment "count accepted output packets"
+    	}
+    } 
+    # ----- IPv6 -----
+    table ip6 filter {
+    set ALLOWED_IPV6_COUNTRIES_LIST {
+    	type ipv6_addr
+    	flags interval
+     	auto-merge
+     	elements = { $ipv6_FR }
+    }
+    	chain input {
+    		type filter hook input priority 0; policy drop;
+    		ct state invalid counter drop comment "early drop of invalid packets"
+    		ct state {established, related} counter accept comment "accept all connections related to connections made by us"
+    		iif lo accept comment "accept loopback"
+    		iif != lo ip6 daddr ::1/128 counter drop comment "drop connections to loopback not coming from loopback"
+    		# Allow some icmpv6 to make IPv6 work (see RFC 4890). This configuration is for an "end host firewall", protecting a single device.
+        	# Allow basic IPv6 functionality.
+        	ip6 nexthdr icmpv6 icmpv6 type {destination-unreachable, packet-too-big, time-exceeded, parameter-problem, echo-request, echo-reply} accept;
+        	# Allow auto configuration support.
+        	ip6 nexthdr icmpv6 icmpv6 type {nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert, nd-router-solicit} ip6 hoplimit 255 accept;
+        	# Allow multicast listener discovery on link-local addresses.
+        	ip6 nexthdr icmpv6 icmpv6 type {mld-listener-query, mld-listener-report, mld-listener-reduction} ip6 saddr fe80::/10 accept;
+        	# Allow multicast router discovery messages on link-local addresses (hop limit 1).
+        	ip6 nexthdr icmpv6 icmpv6 type {nd-router-advert, nd-router-solicit} ip6 hoplimit 1 ip6 saddr fe80::/10 accept;
+		# Allow access to defined services from Local Subnets
+		tcp dport {22, 80, 443}  ip6 saddr $LOCAL_IPV6_SUBNETS counter accept comment "accepted SSH packets from LAN : "
+		# Allow access to defined services from Allowed Countries
+		tcp dport {80, 443} ip6 saddr @ALLOWED_IPV6_COUNTRIES_LIST counter accept comment "Allow access to web server from specified countries"
+		counter comment "count dropped packets"
+	}
+	chain forward {
+		type filter hook forward priority 0; policy drop;
+		counter comment "count dropped packets"
+	}
+	# If you're not counting packets, this chain can be omitted.
+	chain output {
+		type filter hook output priority 0; policy accept;
+		counter comment "count accepted packets"
+	}
+   }
