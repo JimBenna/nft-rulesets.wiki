@@ -126,3 +126,29 @@ The files themselves are structured as below
 * For IPv6 subnets
 
     define ipv6_<ISO Country code> = { <IPv6_Subnet01>, <IPv6_Subnet02>, ... }
+
+# Using all that
+
+As you noticed it, the generated files are defining variables that you can use it [your own sets](https://wiki.nftables.org/wiki-nftables/index.php/Sets)
+
+As an example, let's define a set for Australians IPv4 addresses.
+
+1. Definition of the _set_
+
+    set IPV4_AUSTRALIANS_ADDRESSES_LIST {
+        type ipv4_addr
+        flags interval
+        auto-merge
+        elements = { $ipv4_AU }
+    }
+
+2. Now let's allow access to our webserver from Australia.
+
+       	chain input {
+    		type filter hook input priority 0; policy drop;
+    		ct state invalid counter drop comment "early drop of invalid packets"
+    		ct state {established, related} counter accept comment "accept all connections related to connections made by us"
+    		# Allow access to the web server from Australia
+    		tcp dport {80, 443} ip saddr @IPV4_AUSTRALIANS_ADDRESSES_LIST counter accept
+    		counter comment "count dropped packets"
+   	}
