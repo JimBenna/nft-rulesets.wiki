@@ -125,4 +125,4 @@ The files themselves are structured as below
 
 * For IPv6 subnets
 
-    define ipv6_<ISO Country code> = { <IPv4_Subnet01>, <IPv4_Subnet02>, ... }
+    define ipv6_<ISO Country code> = { <IPv6_Subnet01>, <IPv6_Subnet02>, ... }
