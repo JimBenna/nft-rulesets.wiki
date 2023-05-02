@@ -48,3 +48,33 @@ Here is the several steps that this script is doing.
 --->   [ STEP 11 RamDrive destruction                                              ]------------
 
 Script run time : 26s
+
+# Parameters
+
+    nft-ruleset [-v] [-h] [-p] [-l q|f] [-s d|n]
+                  -v     : Version
+                  -h     : This help file
+                  -p     : Purge all stored backups
+                  -l     : Log Level
+                     q   : quiet, store only starting and ending in logfile
+                     f   : store full details in logfile
+                  -s     : Only run a small part of this script, options have to be mentioned
+                     d   : download : Only donwloads database and sha256 file
+                     n   : just add rulesets to nftables
+## Version
+-v : displays the version of the script
+
+## Help
+-h : Displays the help menu
+
+## Purge
+-p : Purge all the archives previously stored
+
+## Log.
+-l q : Quiet mode, this stores errors and all steps only in log file.
+-l f : Verbose mode, outputs each detailed steps
+
+## Stage selection
+This still have to be implemented
+-d : Donwload only
+-n : Add the rules to firewall
