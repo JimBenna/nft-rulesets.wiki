@@ -121,11 +121,11 @@ This functionnality is described in the [including files](https://wiki.nftables.
 The files themselves are structured as below
 * For IPv4 subnets
 
-    define ipv4_<ISO Country code> = { <IPv4_Subnet01>, <IPv4_Subnet02>, ... }
+    define ipv4_<[ISO Country code](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)> = { <IPv4_Subnet01>, <IPv4_Subnet02>, ... }
 
 * For IPv6 subnets
 
-    define ipv6_<ISO Country code> = { <IPv6_Subnet01>, <IPv6_Subnet02>, ... }
+    define ipv6_<[ISO Country code](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)> = { <IPv6_Subnet01>, <IPv6_Subnet02>, ... }
 
 # Using all that
 
