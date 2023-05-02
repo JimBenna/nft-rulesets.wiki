@@ -164,3 +164,14 @@ As an example, let's define a set for Australians IPv4 addresses, that we will a
    	    }
 
 3. And now as you know how to use it into your nftables.conf file, feel free to use those _sets_ to drop, allow, reject flows from any set of subnets that you want.
+
+# Useful commands
+## List banned IP Addresses
+
+    nft list set netdev filter IPV4_BANNED_ADD
+    nft list set netdev filter IPV6_BANNED_ADD
+
+## List Allowed IP Addresses
+
+    nft list set ip6 filter ALLOWED_IPV6_COUNTRIES_LIST
+    nft list set ip filter ALLOWED_IPV4_COUNTRIES_LIST
