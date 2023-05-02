@@ -112,7 +112,7 @@ In the configuration file the following line tells nftables to read and parses a
 
      include "/etc/nftables.d/*.nft*"
 
-So obviously, the script purpose is to create all the files needed to be integrated with the configuration of nftables. 
+Obviously, the script purpose is to create all the files needed to be integrated with the configuration of nftables. 
 1. The name format of the generated files are described as below :
   * <[ISO Country code](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)>.nft**4** : File that contains the Public **IPv4** assigned IP addresses, (For example the file that contains the list of Monaco IPv4 affected addresses is called MC.nft4) 
   * <[ISO Country code](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)>.nft**6** : File that contains the Public **IPv6** assigned IP addresses, (For example the file that contains the list of Spain IPv6 affected addresses is called ES.nft6)
@@ -128,10 +128,20 @@ The files themselves are structured as below
     define ipv6_<[ISO Country code](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes)> = { <IPv6_Subnet01>, <IPv6_Subnet02>, ... }
 
 # Using all that
-
+ 
 As you noticed it, the generated files are defining variables that you can use it [your own sets](https://wiki.nftables.org/wiki-nftables/index.php/Sets)
 
-As an example, let's define a set for Australians IPv4 addresses.
+## Banning IP Addresses
+If you want to prevent access to the server. You will have to block the flow as earlier as you can. Thus I choose to use the _netdev_ table in order to do that. It avoids then to be analyzed by the kernel.
+Furthermore if you want to allow a whole country and block just a subnet or a specific IP address, you can then do it. From my point of view this is the best way to do, to offer the most flexible approach. But if you have any other idea on that, please share.
+
+In the provided archive it exists 2 files that are used to define variables that can be used by nftables.
+* /etc/nftables.d/banned_ipv4.nft4 (List of IPv4 subnets or IPv4 addresses that we want to block)
+* /etc/nftables.d/banned_ipv6.nft6 (List of IPv6 subnets or IPv6 addresses that we want to block)
+
+
+## Allowing IP Addresses
+As an example, let's define a set for Australians IPv4 addresses, that we will allow.
 
 1. Definition of the _set_
 
